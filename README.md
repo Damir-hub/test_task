@@ -1,5 +1,7 @@
 # Students API — тестовый фреймворк
 
+**Репозиторий:** <https://github.com/Damir-hub/test_task>
+
 Автоматизированные тесты для учебного **Students API** (`http://194.87.126.16`), построенные на `pytest + requests + allure-pytest`.
 
 Покрыты все CRUD-операции со студентами: `GET`, `POST`, `PUT`, `DELETE`. Прогон формирует `allure-results`, из которых собирается HTML-отчёт Allure. Каждый тест состоит из шагов, а в attachments каждого теста прикладывается полный лог.
