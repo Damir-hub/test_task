@@ -11,7 +11,11 @@ test:
 
 # Показать реальные падения известных дефектов (без xfail)
 test-bugs:
-	$(PYTHON) -m pytest --runxfail -m bug
+	$(PYTHON) -m pytest --runxfail -m bug \
+		--alluredir=allure-results-bugs --clean-alluredir
+
+bugs-report:
+	$(ALLURE) generate allure-results-bugs -o allure-report-bugs --clean
 
 report:
 	$(ALLURE) generate allure-results -o allure-report --clean

@@ -65,7 +65,7 @@ pytest -m smoke
 pytest -m consistency
 
 # Показать реальные падения известных дефектов (без xfail)
-pytest --runxfail -m bug
+pytest --runxfail -m bug --alluredir=allure-results-bugs --clean-alluredir
 ```
 
 PowerShell-обёртка сама запускает pytest и собирает отчёт:

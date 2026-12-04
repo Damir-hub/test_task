@@ -25,7 +25,10 @@ if (Test-Path ".venv\Scripts\python.exe") {
 
 $pytestArgs = @("-m", "pytest")
 if ($StrictBugs) {
-    $pytestArgs += @("--runxfail", "-m", "bug")
+    $pytestArgs += @(
+        "--runxfail", "-m", "bug",
+        "--alluredir=allure-results-bugs", "--clean-alluredir"
+    )
 }
 if ($ExtraArgs) {
     $pytestArgs += $ExtraArgs
@@ -37,7 +40,12 @@ Write-Host "pytest $($pytestArgs -join ' ')" -ForegroundColor Cyan
 $code = $LASTEXITCODE
 
 if (-not $SkipReport) {
-    & (Join-Path $PSScriptRoot "generate_report.ps1")
+    if ($StrictBugs) {
+        & (Join-Path $PSScriptRoot "generate_report.ps1") `
+            -Results "allure-results-bugs" -Report "allure-report-bugs"
+    } else {
+        & (Join-Path $PSScriptRoot "generate_report.ps1")
+    }
 }
 
 exit $code
