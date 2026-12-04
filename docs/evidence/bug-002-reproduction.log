@@ -1,0 +1,13 @@
+﻿API: http://194.87.126.16
+POST /student: 200 {'message': 'Student created successfully', 'status': 1, 'student': {'email': 'bug002.2cc67d3642@example.com', 'gender': 'male', 'id': 2221, 'name': 'BUG002 2cc67d3642', 'phone_no': '+79996950355', 'status': 1}}
+Студент id=2221 найден: {'email': 'bug002.2cc67d3642@example.com', 'gender': 'male', 'id': 2221, 'name': 'BUG002 2cc67d3642', 'phone_no': '+79996950355', 'status': 1}
+PUT /student/{id}: {'message': 'Student updated successfully', 'status': 1, 'student': {'email': 'bug002.updated.2cc67d3642@example.com', 'gender': 'female', 'id': 2221, 'name': 'BUG002 Updated 2cc67d3642', 'phone_no': '+79996950355', 'status': '0'}}
+Тип status в ответе PUT: str
+
+Состояния GET после PUT (30 запросов):
+  21 x {"email": "bug002.2cc67d3642@example.com", "gender": "male", "id": 2221, "name": "BUG002 2cc67d3642", "phone_no": "+79996950355", "status": 1}
+   9 x {"email": "bug002.updated.2cc67d3642@example.com", "gender": "male", "id": 2221, "name": "BUG002 Updated 2cc67d3642", "phone_no": "+79996950355", "status": 0}
+
+Записей с gender != female: 30 из 30
+BUG-002 воспроизведён
+BUG-003: тип status в GET: ['int']

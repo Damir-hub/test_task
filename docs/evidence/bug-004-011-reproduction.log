@@ -1,0 +1,59 @@
+﻿API: http://194.87.126.16
+
+### BUG-004: GET несуществующего студента
+HTTP 200, Content-Type: application/json
+{'message': 'Student not found', 'status': 0}
+
+### BUG-005: PUT несуществующего студента
+HTTP 200, Content-Type: application/json
+{'message': 'Student not found, student not updated', 'status': 0}
+
+### BUG-006: DELETE несуществующего студента
+HTTP 200, Content-Type: application/json
+{'message': 'Student deleted successfully', 'status': 1}
+
+### BUG-006: повторный DELETE
+HTTP 200, Content-Type: application/json
+{'message': 'Student deleted successfully', 'status': 1}
+
+### BUG-010: POST без обязательного email
+HTTP 200, Content-Type: application/json
+{'message': 'Wrong JSON, student not created', 'status': 0}
+
+### BUG-007: POST с email='not-an-email'
+HTTP 200, Content-Type: application/json
+{'message': 'Student created successfully', 'status': 1, 'student': {'email': 'not-an-email', 'gender': 'male', 'id': 2222, 'name': 'BUG4 63f3b86f78', 'phone_no': '+79994807302', 'status': 1}}
+
+### BUG-007: POST с phone_no='abc'
+HTTP 200, Content-Type: application/json
+{'message': 'Student created successfully', 'status': 1, 'student': {'email': 'bug4.7c4db52e13@example.com', 'gender': 'male', 'id': 2223, 'name': 'BUG4 7c4db52e13', 'phone_no': 'abc', 'status': 1}}
+
+### BUG-008: POST с name='   '
+HTTP 200, Content-Type: application/json
+{'message': 'Student created successfully', 'status': 1, 'student': {'email': 'bug4.f591ab262a@example.com', 'gender': 'male', 'id': 2224, 'name': '   ', 'phone_no': '+79997497778', 'status': 1}}
+
+### BUG-009: POST с email=null
+HTTP 200, Content-Type: application/json
+{'message': 'Student created successfully', 'status': 1, 'student': {'email': None, 'gender': 'male', 'id': 2225, 'name': 'BUG4 d838c0f002', 'phone_no': '+79996724879', 'status': 1}}
+
+### BUG-009: PUT с name=null
+HTTP 200, Content-Type: application/json
+{'message': 'Student updated successfully', 'status': 1, 'student': {'email': 'null.87a03d2482@example.com', 'gender': 'male', 'id': 2226, 'name': None, 'phone_no': '+79990450522', 'status': '1'}}
+
+### BUG-011: GET /student/abc
+HTTP 404, Content-Type: text/html; charset=utf-8
+<!doctype html>
+<html lang=en>
+<title>404 Not Found</title>
+<h1>Not Found</h1>
+<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>
+
+
+### BUG-011: DELETE /student/abc
+HTTP 404, Content-Type: text/html; charset=utf-8
+<!doctype html>
+<html lang=en>
+<title>404 Not Found</title>
+<h1>Not Found</h1>
+<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>
+

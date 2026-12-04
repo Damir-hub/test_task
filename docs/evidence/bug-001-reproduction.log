@@ -1,0 +1,28 @@
+﻿API: http://194.87.126.16
+BUG-001: чтение сразу после успешного POST
+  cycle 1: id=2201 GET statuses=[1, 1, 1, 1, 1]
+  cycle 1: id=2202 GET statuses=[1, 0, 1, 1, 0]
+  cycle 1: id=2203 GET statuses=[1, 0, 0, 1, 0]
+  cycle 2: id=2204 GET statuses=[1, 1, 1, 1, 1]
+  cycle 2: id=2205 GET statuses=[1, 1, 0, 1, 0]
+  cycle 2: id=2206 GET statuses=[0, 1, 0, 0, 1]
+  cycle 3: id=2207 GET statuses=[1, 1, 1, 1, 1]
+  cycle 3: id=2208 GET statuses=[1, 0, 1, 0, 1]
+  cycle 3: id=2209 GET statuses=[1, 0, 0, 1, 0]
+  cycle 4: id=2210 GET statuses=[1, 1, 1, 1, 1]
+  cycle 4: id=2211 GET statuses=[1, 0, 1, 0, 1]
+  cycle 4: id=2212 GET statuses=[1, 0, 0, 1, 0]
+  cycle 5: id=2213 GET statuses=[1, 1, 1, 1, 1]
+  cycle 5: id=2214 GET statuses=[1, 0, 1, 1, 0]
+  cycle 5: id=2215 GET statuses=[1, 0, 0, 1, 0]
+  Итого студентов с провалами чтения: 10/15
+
+BUG-001: студент после успешного DELETE
+  cycle 1: id=2216 GET statuses после DELETE=[0, 1, 0, 1, 0, 1, 0, 1, 0, 0]
+  cycle 2: id=2217 GET statuses после DELETE=[0, 0, 1, 0, 0, 1, 0, 0, 1, 0]
+  cycle 3: id=2218 GET statuses после DELETE=[0, 0, 1, 0, 0, 1, 0, 0, 1, 0]
+  cycle 4: id=2219 GET statuses после DELETE=[0, 1, 0, 0, 1, 0, 0, 0, 1, 0]
+  cycle 5: id=2220 GET statuses после DELETE=[0, 0, 0, 1, 0, 0, 1, 0, 0, 1]
+  Итого успешных чтений удалённых студентов: 16
+
+Cleanup...

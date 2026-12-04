@@ -1,0 +1,31 @@
+Students API — итоги прогона
+=============================
+
+Дата: 2026-12-04 (Europe/Saratov)
+API: http://194.87.126.16
+Документация: http://194.87.126.16/apidocs
+Python: 3.12
+pytest: 9.2.0
+allure-pytest: 2.16.2
+
+Основной прогон (pytest):
+  passed: 27
+  xfailed: 19
+  failed: 0
+  total: 46
+  длительность: ~29 с
+
+Прогон известных дефектов (pytest --runxfail -m bug):
+  failed: 19
+  deselected: 27
+  длительность: ~18 с
+
+Allure:
+  основной отчёт:  allure-report/index.html
+  дефектный отчёт: allure-report-bugs/index.html
+  результаты:      allure-results/, allure-results-bugs/
+
+Проверки:
+  - у всех 46 тестов есть шаги (allure.step);
+  - у всех 46 тестов есть вложение log (полный лог теста);
+  - у всех 19 дефектных тестов есть шаги и log.
