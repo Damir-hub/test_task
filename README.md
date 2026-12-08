@@ -1,4 +1,4 @@
-# Students API — тестовый фреймворк
+# Students API - тестовый фреймворк
 
 **Репозиторий:** <https://github.com/Damir-hub/test_task>
 
