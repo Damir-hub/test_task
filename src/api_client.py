@@ -1,7 +1,7 @@
-"""HTTP-РєР»РёРµРЅС‚ РґР»СЏ Students API.
+"""HTTP-клиент для Students API.
 
-РљР»РёРµРЅС‚ РЅРµ Р±СЂРѕСЃР°РµС‚ РёСЃРєР»СЋС‡РµРЅРёСЏ РЅР° 4xx/5xx: С‚РµСЃС‚С‹ СЃР°РјРё РїСЂРѕРІРµСЂСЏСЋС‚ РєРѕРґ РѕС‚РІРµС‚Р°
-Рё Р±РёР·РЅРµСЃ-СЃС‚Р°С‚СѓСЃ. РўСЂР°РЅСЃРїРѕСЂС‚РЅС‹Рµ РѕС€РёР±РєРё РѕР±РѕСЂР°С‡РёРІР°СЋС‚СЃСЏ РІ ApiTransportError.
+Клиент не бросает исключения на 4xx/5xx: тесты сами проверяют код ответа
+и бизнес-статус. Транспортные ошибки оборачиваются в ApiTransportError.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ _UNSET = object()
 
 
 class ApiTransportError(RuntimeError):
-    """РЎРµС‚РµРІР°СЏ РѕС€РёР±РєР° РёР»Рё С‚Р°Р№РјР°СѓС‚ РїСЂРё РѕР±СЂР°С‰РµРЅРёРё Рє API."""
+    """Сетевая ошибка или таймаут при обращении к API."""
 
 
 @dataclass
@@ -41,7 +41,7 @@ class ApiResponse:
     def ok(self) -> bool:
         return 200 <= self.status_code < 300
 
-    def __repr__(self) -> str:  # pragma: no cover - СѓРґРѕР±СЃС‚РІРѕ РѕС‚Р»Р°РґРєРё
+    def __repr__(self) -> str:  # pragma: no cover - удобство отладки
         return f"<ApiResponse {self.method} {self.url} -> {self.status_code}>"
 
 
@@ -51,12 +51,12 @@ def _pretty(value: Any, limit: int = 12_000) -> str:
     else:
         text = str(value)
     if len(text) > limit:
-        text = f"{text[:limit]}\n... <РѕР±СЂРµР·Р°РЅРѕ, РІСЃРµРіРѕ {len(text)} СЃРёРјРІРѕР»РѕРІ>"
+        text = f"{text[:limit]}\n... <обрезано, всего {len(text)} символов>"
     return text
 
 
 class StudentApi:
-    """РўРѕРЅРєР°СЏ РѕР±С‘СЂС‚РєР° РЅР°Рґ REST-СЌРЅРґРїРѕРёРЅС‚Р°РјРё /student."""
+    """Тонкая обёртка над REST-эндпоинтами /student."""
 
     def __init__(
         self,
@@ -75,7 +75,7 @@ class StudentApi:
             }
         )
 
-        # РџРѕРІС‚РѕСЂСЏРµРј С‚РѕР»СЊРєРѕ РёРґРµРјРїРѕС‚РµРЅС‚РЅС‹Рµ GET РїСЂРё РєСЂР°С‚РєРѕРІСЂРµРјРµРЅРЅС‹С… СЃР±РѕСЏС… СЃРµС‚Рё/С€Р»СЋР·Р°.
+        # Повторяем только идемпотентные GET при кратковременных сбоях сети/шлюза.
         retry = Retry(
             total=2,
             connect=2,
@@ -99,13 +99,13 @@ class StudentApi:
 
         self.log.info("HTTP %s %s", method, url)
         if json_body is not _UNSET:
-            self.log.debug("РўРµР»Рѕ Р·Р°РїСЂРѕСЃР°:\n%s", _pretty(json_body))
+            self.log.debug("Тело запроса:\n%s", _pretty(json_body))
 
         started = time.perf_counter()
         try:
             raw = self.session.request(method, url, **kwargs)
         except requests.RequestException as exc:
-            self.log.exception("РўСЂР°РЅСЃРїРѕСЂС‚РЅР°СЏ РѕС€РёР±РєР° РїСЂРё %s %s", method, url)
+            self.log.exception("Транспортная ошибка при %s %s", method, url)
             raise ApiTransportError(f"{method} {url}: {exc}") from exc
         elapsed_ms = (time.perf_counter() - started) * 1000
 
@@ -115,13 +115,13 @@ class StudentApi:
             body = raw.text
 
         self.log.info(
-            "HTTP %s %s -> %s Р·Р° %.1f ms",
+            "HTTP %s %s -> %s за %.1f ms",
             method,
             url,
             raw.status_code,
             elapsed_ms,
         )
-        self.log.debug("РўРµР»Рѕ РѕС‚РІРµС‚Р°:\n%s", _pretty(body))
+        self.log.debug("Тело ответа:\n%s", _pretty(body))
 
         response = ApiResponse(
             method=method,
@@ -137,7 +137,7 @@ class StudentApi:
         return response
 
     def _attach_to_allure(self, response: ApiResponse) -> None:
-        """Р”СѓР±Р»РёСЂСѓРµРј Р·Р°РїСЂРѕСЃ/РѕС‚РІРµС‚ РІ Allure, С‡С‚РѕР±С‹ РѕС‚С‡С‘С‚ Р±С‹Р» СЃР°РјРѕРґРѕСЃС‚Р°С‚РѕС‡РЅС‹Рј."""
+        """Дублируем запрос/ответ в Allure, чтобы отчёт был самодостаточным."""
 
         request_payload = {
             "method": response.method,
@@ -157,7 +157,7 @@ class StudentApi:
 
     # --------------------------------------------------------------- Methods
     def request(self, method: str, path: str, json_body: Any = _UNSET) -> ApiResponse:
-        """РџСЂРѕРёР·РІРѕР»СЊРЅС‹Р№ Р·Р°РїСЂРѕСЃ вЂ” РґР»СЏ РїСЂРѕРІРµСЂРѕРє РјРµС‚РѕРґРѕРІ Рё РЅРµСЃС‚Р°РЅРґР°СЂС‚РЅС‹С… URL."""
+        """Произвольный запрос — для проверок методов и нестандартных URL."""
 
         return self._request(method, path, json_body)
 
